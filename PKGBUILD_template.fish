@@ -15,4 +15,6 @@ package() {
     mkdir --parent \"\$pkgdir/usr/share/celestia/extras/\"
     cp --recursive -- \"\$srcdir\"/*/ \"\$pkgdir/usr/share/celestia/extras/\"
 }
+
+sha256sums=('SKIP')
 "

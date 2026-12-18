@@ -1,26 +1,35 @@
 #!/usr/bin/env fish
 
+# Sanitize title for pkgname.
+# argv[1]: Title
 function sanitize
     set --local name "$argv[1]"
 
-    set name (string lower "$name")
-
-    printf '%s' "$name" | sed --regexp-extended '
-        # Some special char replacements
+    # Some special unicode char replacements
+    set name (printf '%s' "$name" | sed --regexp-extended '
         s|₁|1|g; s|₀|0|g; s|₂|2|g; s|₃|3|g; s|₄|4|g; s|₅|5|g; s|₆|6|g; s|₇|7|g; s|₈|8|g; s|₉|9|g;
         s|⁰|0|g; s|¹|1|g; s|²|2|g; s|³|3|g; s|⁴|4|g; s|⁵|5|g; s|⁶|6|g; s|⁷|7|g; s|⁸|8|g; s|⁹|9|g;
         s|á|a|g; s|ä|a|g; s|à|a|g; s|é|e|g; s|í|i|g; s|ö|oe|g; s|ő|oe|g; s|ú|u|g; s|ü|ue|g; s|ű|ue|g;
-        s|ß|ss|g; s|ǁ|ll|g; s|ò|o|g;
+        s|ß|ss|g; s|ǁ|ll|g; s|ò|o|g; s|ō|o|g;
         s|&amp;|and|g;
+        ')
+    # The remainder can only be ASCII characters, so `sed` must work in LC_ALL=C locale,
+    # otherwise, depending on locale settings, [a-z] can contain unicode characters.
+    set name (printf '%s' "$name" | env LC_ALL=C sed --regexp-extended '
         # Titles separated by ": " will be "_"
         s|: |_|g;
         # Remove leading non alpha
-        s|^[^a-z]+||g;
+        s|^[^A-Za-z]+||g;
         # Remove trailing non alphanum
-        s|[^a-z0-9]+$||g;
+        s|[^a-zA-Z0-9]+$||g;
         # Replace anything else with "-"
-        s|[^a-z0-9_]+|-|g;
-        '
+        s|[^a-zA-Z0-9_]+|-|g;
+        ')
+    # Finally lowercase all
+    set name (string lower "$name")
+
+    printf '%s' "$name"
+
 end
 
 # Scrape an item page for Release date or Updated date.
@@ -42,28 +51,44 @@ function scrape_dates
     printf '%s' "$date_pkgver"
 end
 
-# Create PKGBUILD
-# argv[1]: pkgname
-# argv[2]: item URL
-function create_package
-    set --local pkgpath "./packages/$pkgname"
-
-    mkdir --parents "$pkgpath"
-    set pkgver (scrape_dates "$argv[2]")
-    set pkgrel "1"
-    source PKGBUILD_template.fish
-
-    cd "$pkgpath"
-    echo $PKGBUILD_template > PKGBUILD
-    makepkg --printsrcinfo > .SRCINFO
-    updpkgsums
-
-    cd -
-end
-
 
 # Main
 while read path title
+    if not string match --quiet --regex "/resources/item/" "$path"
+        # Only process items, not categories
+        continue
+    end
+    # Escape "'"s for $pkgdesc (PKGBUILD is bash)
+    set title (string replace --all "'" "'\''" -- "$title")
+    # Expand &amp;
+    set title (string replace --all "&amp;" "&" -- "$title")
+    printf '%s' "$title"
+
     set pkgname "celestia-addon_"(sanitize "$title")
-    create_package "$pkgname" "https://celestia.mobi/$path"
+    printf '%s' " ... $pkgname"
+    set pkgpath "./packages/$pkgname"
+    # Check if a package is complete by examining .SRCINFO
+    if test -s "$pkgpath/.SRCINFO"
+        echo " ... *Skip*"
+        # TODO implement --force
+        continue 
+    end
+
+    set pkgver (scrape_dates "https://celestia.mobi/$path")
+    if test -z $pkgver
+        set pkgver "1.0.noversioninfo"
+    end
+    echo " ... $pkgver"
+    set pkgrel "1"
+    source PKGBUILD_template.fish
+
+    mkdir --parents "$pkgpath"
+    cd "$pkgpath"
+    echo $PKGBUILD_template > PKGBUILD
+    makepkg --printsrcinfo > .SRCINFO
+
+    # WARNING Downloading ALL addon.zip files takes ages
+    # updpkgsums    # sha256sums=('SKIP') in PKGBUILD_template
+
+    cd -
 end
