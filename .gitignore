@@ -1,0 +1,6 @@
+*.zip
+*.pkg.tar.zst
+*/src/*
+*/pkg/*
+.SRCINFO
+packages/
