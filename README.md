@@ -1,7 +1,12 @@
 # Generate Archlinux packages for Celestia add-ons.
 
 Usage:
+
 `./scrape_all_titles.fish | ./process_items.fish`
+
+or simply edit the file `full_list.txt` to narrow the list of items and then
+
+`cat full_list.txt | ./process_items.fish`
 
 Dependencies: `Fish-shell`, `curl`, `sed`, `awk`.
 
@@ -13,6 +18,7 @@ Packages are generated in the `./packages/` folder.
 - Generates package descriptions with parent categories included, for example: *Solar System: Asteroids and NEOs: Main Belt: 4 Vesta*.
 
 `process_items.fish`:
+- Only processes the `/resources/item/` rows.
 - Sanitizes descriptions into package names.
 - Fetches Release or Updated dates for use as `$pkgver`.
 - Creates a PKGBUILD from template.

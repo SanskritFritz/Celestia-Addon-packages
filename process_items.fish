@@ -67,10 +67,13 @@ while read path title
     set pkgname "celestia-addon_"(sanitize "$title")
     printf '%s' " ... $pkgname"
     set pkgpath "./packages/$pkgname"
-    # Check if a package is complete by examining .SRCINFO
-    if test -s "$pkgpath/.SRCINFO"
+
+    # Check if a package is already completed by
+    # - examining .SRCINFO (PKGBUILD is valid)
+    # - PKGBUILD contains the 'sha256sums=' line
+    if test -s "$pkgpath/.SRCINFO"; and grep --quiet 'sha256sums=' "$pkgpath/PKGBUILD"
+        # TODO: implement --force
         echo " ... *Skip*"
-        # TODO implement --force
         continue 
     end
 
@@ -78,7 +81,7 @@ while read path title
     if test -z $pkgver
         set pkgver "1.0.noversioninfo"
     end
-    echo " ... $pkgver"
+    printf " ... $pkgver"
     set pkgrel "1"
     source PKGBUILD_template.fish
 
@@ -87,8 +90,13 @@ while read path title
     echo $PKGBUILD_template > PKGBUILD
     makepkg --printsrcinfo > .SRCINFO
 
-    # WARNING Downloading ALL addon.zip files takes ages
-    # updpkgsums    # sha256sums=('SKIP') in PKGBUILD_template
+    # WARNING
+    # Downloading the addon.zip file for ALL packages takes ages
+    if updpkgsums > /dev/null 2>&1
+        echo " ... *Done*"
+    else
+        echo " ... ERROR when running updpkgsums"
+    end
 
     cd -
 end

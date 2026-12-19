@@ -16,5 +16,5 @@ package() {
     cp --recursive -- \"\$srcdir\"/*/ \"\$pkgdir/usr/share/celestia/extras/\"
 }
 
-sha256sums=('SKIP')
+# sha256sums=('SKIP')
 "
