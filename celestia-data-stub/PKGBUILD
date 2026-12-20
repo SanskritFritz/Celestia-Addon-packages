@@ -1,0 +1,12 @@
+# This stub package is for satisfying the celestia-data dependency
+# Install it in chroot:
+# makechrootpkg -r ~/chroot -I celestia-data-stub/celestia-data-1-1-any.pkg.tar.zst
+
+pkgname=celestia-data
+pkgver=1
+pkgrel=1
+pkgdesc='Celestia data stub'
+arch=('any')
+package() {
+    true
+}

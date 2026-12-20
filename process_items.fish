@@ -48,6 +48,11 @@ function scrape_dates
         set --local epoch_sec (string sub --end -3 -- $epoch_milli)
         set date_pkgver (date --date=@$epoch_sec +'%Y.%m.%d')
     end
+    if test -z $date_pkgver
+        # If there was not even a Release date
+        set date_pkgver "1.0.noversioninfo"
+    end
+
     printf '%s' "$date_pkgver"
 end
 
@@ -78,9 +83,6 @@ while read path title
     end
 
     set pkgver (scrape_dates "https://celestia.mobi/$path")
-    if test -z $pkgver
-        set pkgver "1.0.noversioninfo"
-    end
     printf " ... $pkgver"
     set pkgrel "1"
     source PKGBUILD_template.fish
@@ -88,10 +90,13 @@ while read path title
     mkdir --parents "$pkgpath"
     cd "$pkgpath"
     echo $PKGBUILD_template > PKGBUILD
-    makepkg --printsrcinfo > .SRCINFO
+    if not makepkg --printsrcinfo > .SRCINFO
+        echo " ... ERROR when running makepkg"
+        continue
+    end
 
     # WARNING
-    # Downloading the addon.zip file for ALL packages takes ages
+    # Downloading the addon.zip file for ALL packages takes long
     if updpkgsums > /dev/null 2>&1
         echo " ... *Done*"
     else

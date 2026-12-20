@@ -1,6 +1,8 @@
 # Generate Archlinux packages for Celestia add-ons.
 
-Usage:
+## Usage
+
+**Generate PKGBUILDs:**
 
 `./scrape_all_titles.fish | ./process_items.fish`
 
@@ -8,10 +10,22 @@ or simply edit the file `full_list.txt` to narrow the list of items and then
 
 `cat full_list.txt | ./process_items.fish`
 
-Dependencies: `Fish-shell`, `curl`, `sed`, `awk`.
+This will also download the source `addon.zip` for each package to calculate the `sha256sums`.
+
+**Next, create the packages in a clean `~/chroot`:**
+
+`makepkg_all.fish`
+
+**Finally, the packages can be installed:**
+
+`find ./packages -maxdepth 1 -type f -name '*.pkg.tar.zst' -print0 | xargs -0 -r sudo pacman -U`
+
+Dependencies: `fish`, `curl`, `sed`, `awk`.
 
 Packages are generated in the `./packages/` folder.
 
+<br>
+<br>
 
 `scrape_all_titles.fish`:
 - Walks through all [Celestia add-on categories](https://celestia.mobi/resources/categories) for item url's.
@@ -24,6 +38,10 @@ Packages are generated in the `./packages/` folder.
 - Creates a PKGBUILD from template.
 - Updates the sha256sums using `updpkgsums` (this downloads the `addon.zip` file for each package).
 
+`makepkg_all.fish`:
+- Creates a clean chroot.
+- Installs the `celestia-data` stub.
+- Builds all packages.
 
 <br>
 <br>

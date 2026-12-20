@@ -2,5 +2,6 @@
 *.pkg.tar.zst
 */src/*
 */pkg/*
+*.log
 .SRCINFO
 packages/
