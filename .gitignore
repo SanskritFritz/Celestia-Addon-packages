@@ -4,4 +4,5 @@
 */pkg/*
 *.log
 .SRCINFO
-packages/
+/packages*/
+testlist.txt

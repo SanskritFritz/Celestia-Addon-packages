@@ -4,22 +4,30 @@
 
 **Generate PKGBUILDs:**
 
-`./scrape_all_titles.fish | ./process_items.fish`
+```
+./scrape_all_titles.fish | ./process_items.fish
+```
 
 or simply edit the file `full_list.txt` to narrow the list of items and then
 
-`cat full_list.txt | ./process_items.fish`
+```
+cat full_list.txt | ./process_items.fish
+```
 
 This will also download the source `addon.zip` for each package to calculate the `sha256sums`.
 
 **Next, create the packages in a clean `~/chroot`:**
 
-`clean_chroot.fish; makepkg_all.fish`
+```
+clean_chroot.fish
+makepkg_all.fish
+```
 
 **Finally, the packages can be installed:**
-
-`sudo find ./packages -maxdepth 2 -type f -name '*.pkg.tar.zst' -print0 | xargs -0 -r sudo pacman -U`
-
+```
+sudo find ./packages -maxdepth 2 -type f -name '*.pkg.tar.zst' -print0 |
+xargs -0 -r sudo pacman --upgrade --noconfirm
+```
 Dependencies: `fish`, `curl`, `sed`, `awk`.
 
 Packages are generated in the `./packages/` folder.
@@ -34,14 +42,16 @@ Packages are generated in the `./packages/` folder.
 `process_items.fish`:
 - Only processes the `/resources/item/` rows.
 - Sanitizes descriptions into package names.
-- Fetches Release or Updated dates for use as `$pkgver`.
-- Creates a PKGBUILD from template.
-- Updates the sha256sums using `updpkgsums` (this downloads the `addon.zip` file for each package).
+- Fetches Release or Updated dates from the item webpage.
+- Creates a PKGBUILD from template using the date as version.
+- Updates the sha256sums (this downloads the `addon.zip` file for each package).
+
+`clean_chroot.fish`:
+- Creates a `~/chroot` if doesn't exist.
+- Cleans the chroot and installs the `celestia-data` stub package.
 
 `makepkg_all.fish`:
-- Creates a clean chroot.
-- Installs the `celestia-data` stub.
-- Builds all packages.
+- Builds all packages using the chroot.
 
 <br>
 <br>

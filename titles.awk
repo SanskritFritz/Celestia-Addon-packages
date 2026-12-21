@@ -1,3 +1,5 @@
+# Collect all category/item URLs from the webpage.
+
 /<a class="secondary-container gallery-container" href=/ {
     if (match($0, /href="(\/resources\/(category|categories|item)\/.*)">/, path))
         paths[++path_idx]=path[1]

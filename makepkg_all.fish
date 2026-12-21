@@ -41,6 +41,3 @@ if test $count_failed -gt 0
     echo "Failed packages:"
     printf '    %s\n' $failed_packages_list
 end
-
-# Finally, the packages can be installed:
-# find ./packages -maxdepth 1 -type f -name '*.pkg.tar.zst' -print0 | xargs -0 -r sudo pacman -U

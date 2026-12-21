@@ -74,7 +74,7 @@ while read path title
     set title (string replace --all "&amp;" "&" -- "$title")
     printf '%s' "$title"
 
-    set pkgname "celestia-addon_"(sanitize "$title")
+    set pkgname (sanitize "$title")
     printf '%s' " ... $pkgname"
     set pkgpath "./packages/$pkgname"
 
