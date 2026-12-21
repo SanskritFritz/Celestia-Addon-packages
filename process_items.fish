@@ -58,6 +58,11 @@ end
 
 
 # Main
+set count_skipped 0
+set count_done 0
+set count_failed 0
+set failed_items_list
+
 while read path title
     if not string match --quiet --regex "/resources/item/" "$path"
         # Only process items, not categories
@@ -79,6 +84,7 @@ while read path title
     if test -s "$pkgpath/.SRCINFO"; and grep --quiet 'sha256sums=' "$pkgpath/PKGBUILD"
         # TODO: implement --force
         echo " ... *Skip*"
+        set count_skipped (math $count_skipped + 1)
         continue 
     end
 
@@ -88,20 +94,32 @@ while read path title
     source PKGBUILD_template.fish
 
     mkdir --parents "$pkgpath"
-    cd "$pkgpath"
-    echo $PKGBUILD_template > PKGBUILD
-    if not makepkg --printsrcinfo > .SRCINFO
+    echo $PKGBUILD_template > "$pkgpath/PKGBUILD"
+    if not makepkg --dir "$pkgpath" --printsrcinfo > "$pkgpath/.SRCINFO"
         echo " ... ERROR when running makepkg"
+        set count_failed (math $count_failed + 1)
+        set -a failed_items_list "$pkgname"
         continue
     end
 
     # WARNING
     # Downloading the addon.zip file for ALL packages takes long
-    if updpkgsums > /dev/null 2>&1
+    if updpkgsums "$pkgpath/PKGBUILD" > /dev/null 2>&1
         echo " ... *Done*"
+        set count_done (math $count_done + 1)
     else
         echo " ... ERROR when running updpkgsums"
+        set count_failed (math $count_failed + 1)
+        set -a failed_items_list "$pkgname"
     end
 
-    cd -
+end
+
+echo
+echo "Items skipped: $count_skipped"
+echo "Items created: $count_done"
+echo "Items failed: $count_failed"
+if test $count_failed -gt 0
+    echo "Failed items:"
+    printf '    %s\n' $failed_items_list
 end

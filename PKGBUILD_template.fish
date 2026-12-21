@@ -14,7 +14,7 @@ source=('$pkgname-$pkgver-$pkgrel-addon.zip::https://celestia.mobi/$path/addon.z
 package() {
     mkdir --parent \"\$pkgdir/usr/share/celestia/extras/\"
     find . -type f ! -name '*.zip' \\
-        -exec cp --recursive --parents --target-directory="$pkgdir/usr/share/celestia/extras/" -- {} \+
+        -exec cp --recursive --parents --target-directory=\"\$pkgdir/usr/share/celestia/extras/\" -- {} \+
 }
 
 "
