@@ -104,7 +104,7 @@ while read path title
 
     # WARNING
     # Downloading the addon.zip file for ALL packages takes long
-    if updpkgsums "$pkgpath/PKGBUILD" > /dev/null 2>&1
+    if updpkgsums "$pkgpath/PKGBUILD" > "$pkgpath/updpkgsums.log" 2>&1
         echo " ... *Done*"
         set count_done (math $count_done + 1)
     else

@@ -14,11 +14,11 @@ This will also download the source `addon.zip` for each package to calculate the
 
 **Next, create the packages in a clean `~/chroot`:**
 
-`makepkg_all.fish`
+`clean_chroot.fish; makepkg_all.fish`
 
 **Finally, the packages can be installed:**
 
-`find ./packages -maxdepth 1 -type f -name '*.pkg.tar.zst' -print0 | xargs -0 -r sudo pacman -U`
+`sudo find ./packages -maxdepth 2 -type f -name '*.pkg.tar.zst' -print0 | xargs -0 -r sudo pacman -U`
 
 Dependencies: `fish`, `curl`, `sed`, `awk`.
 

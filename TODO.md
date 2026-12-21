@@ -1,2 +1,1 @@
 - Create git repos for pushing to AUR
-- makechrootpkg -r ~/chroot -I celestia-data-stub/celestia-data-1-1-any.pkg.tar.zst

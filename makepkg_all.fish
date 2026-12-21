@@ -5,18 +5,6 @@
 # Cache sudo first so it doesn't pollute the output.
 sudo -v
 
-# Create chroot if doesn't exist.
-if not test -d ~/chroot
-    mkdir --parents ~/chroot
-    sudo mkarchroot ~/chroot/root base-devel
-end
-# Build and install the 'celestia-data' dependency into a clean chroot.
-cd celestia-data-stub
-makechrootpkg -c -r ~/chroot
-sudo cp celestia-data-1-1-any.pkg.tar.zst ~/chroot/root/
-sudo arch-nspawn ~/chroot/root pacman --noconfirm --upgrade /celestia-data-1-1-any.pkg.tar.zst
-cd -
-
 set count_skipped 0
 set count_done 0
 set count_failed 0
@@ -34,7 +22,7 @@ for dir in */
     end
 
     cd "$dir"
-    if makechrootpkg -r ~/chroot > /dev/null 2>&1
+    if makechrootpkg -r ~/chroot > makechrootpkg.log 2>&1
         echo " ... *Done*"
         set count_done (math $count_done + 1)
     else
