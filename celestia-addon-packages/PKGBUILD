@@ -1,0 +1,17 @@
+# Maintainer: SanskritFritz (gmail)
+
+pkgname="celestia-addon-packages"
+pkgver=1.0
+pkgrel=1
+pkgdesc='Generate packages for Celestia add-ons'
+arch=('any')
+url='https://github.com/SanskritFritz/Celestia-Addon-packages/'
+license=('custom')
+source=("https://github.com/SanskritFritz/Celestia-Addon-packages/archive/refs/tags/v$pkgver.tar.gz")
+
+package() {
+    mkdir --parent "$pkgdir/usr/share/$pkgname/"
+    cd "Celestia-Addon-packages-$pkgver/"
+    cp --recursive -- * "$pkgdir/usr/share/$pkgname/"
+}
+sha256sums=('406a761247a4b46920146191e24481844180f92d4fbf725b52fade13e8181742')

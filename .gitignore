@@ -6,3 +6,4 @@
 .SRCINFO
 /packages*/
 testlist.txt
+*.tar.gz
