@@ -5,22 +5,19 @@
 **Generate PKGBUILDs:**
 
 ```
-./scrape_all_titles.fish | ./process_items.fish
+./scrape_all_titles.fish > full_list.txt
 ```
-
-or simply edit the file `full_list.txt` to narrow the list of items and then
-
+Simply edit the file `full_list.txt` to narrow the list of items and then
 ```
 cat full_list.txt | ./process_items.fish
 ```
-
 This will also download the source `addon.zip` for each package to calculate the `sha256sums`.
 
 **Next, create the packages in a clean `~/chroot`:**
 
 ```
-clean_chroot.fish
-makepkg_all.fish
+./clean_chroot.fish
+./makepkg_all.fish
 ```
 
 **Finally, the packages can be installed:**
@@ -28,15 +25,15 @@ makepkg_all.fish
 sudo find ./packages -maxdepth 2 -type f -name '*.pkg.tar.zst' -print0 |
 xargs -0 -r sudo pacman --upgrade --noconfirm
 ```
-Dependencies: `fish`, `curl`, `sed`, `awk`.
-
 Packages are generated in the `./packages/` folder.
 
 <br>
-<br>
+
+#### Some technical details:
+Dependencies: `fish`, `curl`, `sed`, `awk`.
 
 `scrape_all_titles.fish`:
-- Walks through all [Celestia add-on categories](https://celestia.mobi/resources/categories) for item url's.
+- Walks through all [Celestia add-on categories](https://celestia.mobi/resources/categories) for items. Uses `titles.awk` to gather package titles and URLs.
 - Generates package descriptions with parent categories included, for example: *Solar System: Asteroids and NEOs: Main Belt: 4 Vesta*.
 
 `process_items.fish`:
@@ -58,6 +55,6 @@ Packages are generated in the `./packages/` folder.
 <br>
 <br>
 
-*Note to self* - Vscode extensions used for `awk` and embedded `sed` syntax highighting:
+*Note to self* - VS Code extensions used for `awk` and embedded `sed` syntax highighting:
 - `edwinkofler.vscode-assorted-languages`
 - `0xp.sh-inline-syntax`
